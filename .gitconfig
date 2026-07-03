@@ -135,3 +135,5 @@
 	clean = git-lfs clean -- %f
 [phantom]
 	editor = code --reuse-window
+	worktreesDirectory = ../phantom-worktrees
+	directoryNameSeparator = _

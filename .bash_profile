@@ -1,4 +1,54 @@
-eval $(/opt/homebrew/bin/brew shellenv)
+if ! command -v path_prepend >/dev/null 2>&1; then
+  path_remove() {
+    local remove="$1"
+    local old_ifs="$IFS"
+    local part
+    local new_path=""
+
+    IFS=:
+    for part in $PATH; do
+      if [ "$part" = "$remove" ]; then
+        continue
+      fi
+      if [ -z "$new_path" ]; then
+        new_path="$part"
+      else
+        new_path="$new_path:$part"
+      fi
+    done
+    IFS="$old_ifs"
+    PATH="$new_path"
+  }
+
+  path_prepend() {
+    if [ -z "$1" ]; then
+      return
+    fi
+    path_remove "$1"
+    PATH="$1${PATH:+:$PATH}"
+    export PATH
+  }
+
+  path_append() {
+    if [ -z "$1" ]; then
+      return
+    fi
+    path_remove "$1"
+    PATH="${PATH:+$PATH:}$1"
+    export PATH
+  }
+fi
+
+if [ -z "${BREW_PREFIX:-}" ]; then
+  BREW_PREFIX=$(/opt/homebrew/bin/brew --prefix 2>/dev/null)
+fi
+
+if [ -n "$BREW_PREFIX" ] && [ -x "$BREW_PREFIX/bin/brew" ]; then
+  eval "$("$BREW_PREFIX/bin/brew" shellenv)"
+  path_prepend "$BREW_PREFIX/sbin"
+  path_prepend "$BREW_PREFIX/bin"
+fi
+
 if command -v mise >/dev/null 2>&1; then
   eval "$(mise activate bash)"
 fi
@@ -8,12 +58,11 @@ if [ -f ~/.bashrc ] ; then
 fi
 
 
-GHQ_ROOT=$(ghq root)
+if [ -z "${GHQ_ROOT:-}" ] && command -v ghq >/dev/null 2>&1; then
+  GHQ_ROOT=$(ghq root)
+fi
 
-BREW_PREFIX=$(brew --prefix)
-
-
-if [ -d "$BREW_PREFIX/etc/profile.d" ]; then
+if [ -n "$BREW_PREFIX" ] && [ -d "$BREW_PREFIX/etc/profile.d" ]; then
   for f in "$BREW_PREFIX"/etc/profile.d/*.sh; do
     if [ -f "$f" ]; then
       source "$f"
@@ -21,7 +70,7 @@ if [ -d "$BREW_PREFIX/etc/profile.d" ]; then
   done
 fi
 
-if [ -d "$BREW_PREFIX/etc/bash_completion.d" ]; then
+if [ -n "$BREW_PREFIX" ] && [ -d "$BREW_PREFIX/etc/bash_completion.d" ]; then
   for f in "$BREW_PREFIX"/etc/bash_completion.d/*.sh; do
     if [ -f "$f" ]; then
       source "$f"
@@ -64,14 +113,23 @@ if command -v rustc &> /dev/null; then
 fi
 
 ### MANAGED BY RANCHER DESKTOP START (DO NOT EDIT)
-export PATH="/Users/takafumi.suzuki/.rd/bin:$PATH"
+path_prepend "/Users/takafumi.suzuki/.rd/bin"
 ### MANAGED BY RANCHER DESKTOP END (DO NOT EDIT)
-export PATH="/opt/homebrew/opt/curl/bin:$PATH"
-export PATH="/opt/homebrew/opt/libpq/bin:$PATH"
+path_prepend "/opt/homebrew/opt/curl/bin"
+path_prepend "/opt/homebrew/opt/libpq/bin"
 
 # .bash/bin フォルダのスクリプトをコマンドとして利用できるようにPATHに追加
 export GIT_BIN_PATH="$GHQ_ROOT/github.com/fumihumi/dotfiles/.bash/bin"
 export GIT_WORK_BIN_PATH="$GHQ_ROOT/github.com/fumihumi/dotfiles/.bash/works/bin"
 
-export PATH="$GIT_BIN_PATH:$PATH"
-export PATH="$GIT_WORK_BIN_PATH:$PATH"
+path_prepend "$GIT_BIN_PATH"
+path_prepend "$GIT_WORK_BIN_PATH"
+
+# The next line updates PATH for the Google Cloud SDK.
+if [ -f '/Users/takafumi.suzuki/Downloads/Chrome/google-cloud-sdk/path.bash.inc' ]; then . '/Users/takafumi.suzuki/Downloads/Chrome/google-cloud-sdk/path.bash.inc'; fi
+
+# The next line enables shell command completion for gcloud.
+if [ -f '/Users/takafumi.suzuki/Downloads/Chrome/google-cloud-sdk/completion.bash.inc' ]; then . '/Users/takafumi.suzuki/Downloads/Chrome/google-cloud-sdk/completion.bash.inc'; fi
+
+# Added by swiftly
+. "/Users/takafumi.suzuki/.swiftly/env.sh"

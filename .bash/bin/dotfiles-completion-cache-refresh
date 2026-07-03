@@ -1,0 +1,145 @@
+#!/usr/bin/env bash
+set -u
+
+prog="dotfiles-completion-cache-refresh"
+cache_dir="${DOTFILES_BASH_COMPLETION_CACHE_DIR:-${XDG_CACHE_HOME:-$HOME/.cache}/dotfiles/bash-completion}"
+status=0
+dry_run=0
+show_diff=0
+tmp_dir=""
+
+warn() {
+  printf '%s: %s\n' "$prog" "$*" >&2
+}
+
+usage() {
+  cat <<EOF
+Usage: $prog [OPTIONS]
+
+Generate cached bash completion files.
+
+Options:
+  --dry-run   Generate completions into temporary files and report whether
+              cached files would change. Does not write cache files.
+  --diff      Like --dry-run, but also print unified diffs for changed files.
+  -h, --help  Show this help.
+
+Environment:
+  DOTFILES_BASH_COMPLETION_CACHE_DIR
+              Cache directory. Defaults to:
+              \${XDG_CACHE_HOME:-\$HOME/.cache}/dotfiles/bash-completion
+EOF
+}
+
+set_changed_status() {
+  if [ "$status" -eq 0 ]; then
+    status=1
+  fi
+}
+
+set_error_status() {
+  status=2
+}
+
+generate_completion() {
+  local name="$1"
+  shift
+  local command_name="$1"
+  shift
+  local target="$cache_dir/$name.bash"
+  local tmp="$tmp_dir/$name.bash"
+  local err=""
+
+  if ! command -v "$command_name" >/dev/null 2>&1; then
+    warn "skip $name: command not found: $command_name"
+    set_error_status
+    return 0
+  fi
+
+  err="$tmp.err"
+
+  if (cd "$HOME" && "$@") >"$tmp" 2>"$err"; then
+    if [ -s "$tmp" ]; then
+      if [ "$dry_run" -eq 1 ]; then
+        if [ ! -e "$target" ]; then
+          printf 'missing %s (would create)\n' "$target"
+          set_changed_status
+          if [ "$show_diff" -eq 1 ]; then
+            diff -u /dev/null "$tmp" || true
+          fi
+        elif cmp -s "$target" "$tmp"; then
+          printf 'unchanged %s\n' "$target"
+        else
+          printf 'changed %s\n' "$target"
+          set_changed_status
+          if [ "$show_diff" -eq 1 ]; then
+            diff -u "$target" "$tmp" || true
+          fi
+        fi
+      else
+        if [ -e "$target" ] && cmp -s "$target" "$tmp"; then
+          printf 'unchanged %s\n' "$target"
+        else
+          mv "$tmp" "$target"
+          printf 'updated %s\n' "$target"
+        fi
+        rm -f "$err"
+      fi
+    else
+      warn "skip $name: generated completion is empty"
+      set_error_status
+    fi
+  else
+    warn "skip $name: completion command failed"
+    if [ -s "$err" ]; then
+      sed 's/^/  /' "$err" >&2
+    fi
+    set_error_status
+  fi
+}
+
+while [ "$#" -gt 0 ]; do
+  case "$1" in
+    --dry-run)
+      dry_run=1
+      ;;
+    --diff)
+      dry_run=1
+      show_diff=1
+      ;;
+    -h | --help)
+      usage
+      exit 0
+      ;;
+    *)
+      warn "unknown option: $1"
+      usage >&2
+      exit 2
+      ;;
+  esac
+  shift
+done
+
+if [ "$dry_run" -eq 0 ]; then
+  mkdir -p "$cache_dir" || {
+    warn "failed to create cache directory: $cache_dir"
+    exit 1
+  }
+fi
+
+tmp_dir="$(mktemp -d "${TMPDIR:-/tmp}/dotfiles-completion-cache.XXXXXX")" || {
+  warn "failed to create temporary directory"
+  exit 1
+}
+trap 'rm -rf "$tmp_dir"' EXIT
+
+generate_completion gw gw gw init bash
+generate_completion bt-manage bt-manage bt-manage completion bash
+generate_completion phantom phantom phantom completion bash
+generate_completion pnpm pnpm pnpm completion bash
+generate_completion gwq gwq gwq completion bash
+generate_completion pup pup pup completions bash
+generate_completion git-wt git-wt git-wt --init bash
+generate_completion deno deno deno completions bash
+
+exit "$status"

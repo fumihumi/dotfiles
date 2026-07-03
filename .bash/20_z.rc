@@ -1,5 +1,9 @@
 # ref: https://github.com/rupa/z
 
-if ghq list | grep -q 'rupa/z'; then
-  . "$(ghq root)/github.com/rupa/z/z.sh"
+_z_sh="${GHQ_ROOT:-$HOME/Repositories}/github.com/rupa/z/z.sh"
+
+if [ -f "$_z_sh" ]; then
+  . "$_z_sh"
 fi
+
+unset _z_sh

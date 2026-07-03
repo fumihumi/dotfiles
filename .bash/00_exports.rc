@@ -1,13 +1,12 @@
-export PATH=$PATH:$HOME/.local/bin
+path_append "$HOME/.local/bin"
 
 export FZF_COMPLETION_TRIGGER="," # default: '**'
 export GO111MODULE=on
 
 export GIT_IGNORE_BRANCH_LIST='^master|develop|main$'
 
-export PATH="$HOME/.local/share/mise/shims:$PATH"
+path_prepend "$HOME/.local/share/mise/shims"
 
-export PATH="$HOME/.cargo/bin:$PATH"
+path_prepend "$HOME/.cargo/bin"
 
 export FZF_DEFAULT_COMMAND='fd'
-
