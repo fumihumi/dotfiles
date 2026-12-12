@@ -1,0 +1,22 @@
+# Patterns (bash glob) to skip linking from this dotfiles repo.
+#
+# Examples:
+#   .config/gcloud
+#   .config/**
+#   .copilot/**
+#   .DS_Store
+#
+# NOTE: This affects linking only, not Git tracking.
+
+# Always skip repo metadata
+.git
+.gitignore
+.linkignore
+
+# Linked explicitly elsewhere / handled specially
+.gitconfig
+.config
+.copilot
+
+# Keep gcloud local per machine
+.config/gcloud
