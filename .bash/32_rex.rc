@@ -1,0 +1,6 @@
+# Rex 専用の処理は設定ディレクトリ側で管理する。
+[[ $- == *i* && -n ${REX_BLOCK:-} ]] || return 0
+
+if [[ -r ${XDG_CONFIG_HOME:-$HOME/.config}/rex/local/shell.sh ]]; then
+  source "${XDG_CONFIG_HOME:-$HOME/.config}/rex/local/shell.sh"
+fi
