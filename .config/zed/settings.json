@@ -7,8 +7,13 @@
 // custom settings, run the `open default settings` command
 // from the command palette or from `Zed` application menu.
 {
+  "agent_servers": {
+    "claude-acp": {
+      "type": "registry"
+    }
+  },
   "project_panel": {
-    "dock": "right"
+    "dock": "left"
   },
   "outline_panel": {
     "dock": "right"
@@ -17,6 +22,9 @@
     "dock": "right"
   },
   "agent": {
+    "terminal_init_command": "claude",
+    "play_sound_when_agent_done": "always",
+    "enable_feedback": false,
     "dock": "left",
     "favorite_models": [],
     "model_parameters": []

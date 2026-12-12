@@ -49,7 +49,8 @@
   delete-merged-branches = "!f () { git branch --merged | egrep -v '\\*|master|develop' | xargs git branch -d; }; f"
   alias = ! git config --get-regexp alias | sed -e s/^alias\\.// -e s/\\ /\\ =\\ /
   summary= ! git log --oneline --pretty=format:'%h [%cd] %d %s <%an>' --date=format:'%Y%m%d' | grep `date +%Y%m%d` | wc -l
-  default-branch="! git remote show origin | grep 'HEAD branch' | cut -d ':' -f 2"
+  default-branch="! gh repo view --json 'defaultBranchRef' | jq -rc '.defaultBranchRef | .name'"
+  checkout-default="! git checkout `gh repo view --json 'defaultBranchRef' | jq -rc '.defaultBranchRef | .name' `"
   latest-message="! git log -n 1 --pretty=format:'%s'"
   conflicts="!git ls-files -u | cut -f 2 | sort -u"
   refresh-remote="!git config remote.origin.fetch '+refs/heads/*:refs/remotes/origin/*'"
