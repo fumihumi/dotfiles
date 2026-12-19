@@ -8,6 +8,8 @@ python = "latest"
 ruby = "latest"
 uv = "latest"
 
+"go:github.com/fumihumi/serve" = "latest"
+
 usage = "latest"
 
 "npm:@phantompane/cli" = "latest"

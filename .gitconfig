@@ -1,5 +1,5 @@
 [user]
-  email = t.fum1hum@gmail.com
+  email = fumihumi@users.noreply.github.com
   name = fumihumi
 [core]
   excludesfile = $HOME/.gitignore
@@ -138,3 +138,5 @@
 	editor = code --reuse-window
 	worktreesDirectory = ../phantom-worktrees
 	directoryNameSeparator = _
+[url "git@github.com:"]
+	insteadOf = https://github.com/

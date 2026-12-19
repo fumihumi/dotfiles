@@ -44,3 +44,5 @@
 !.claude/settings.json
 !.claude/statusline-command.sh
 .config/herdr/
+
+.vscode/agent-plugins/
